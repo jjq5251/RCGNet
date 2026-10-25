@@ -1,0 +1,30 @@
+dataset: iSAID
+split: 0
+shot: 1
+image_size: 256
+backbone: resnet50
+data_root: data/iSAID
+lists_root: lists/iSAID/fss_list
+backbone_weights: weights/resnet50_v2.pth
+output_dir: outputs/isaid_1shot/split0
+training:
+  seed: 321
+  epochs: 200
+  lr_horizon: 200
+  patience: 75
+  batch_size: 8
+  workers: 8
+  base_lr: 0.005
+  lr_multiplier: 10.0
+  power: 0.9
+  momentum: 0.9
+  weight_decay: 0.0001
+  prototype_warmup_fraction: 0.8
+  scale: [0.9, 1.1]
+  rotate: [-10, 10]
+  max_hours: 48
+evaluation:
+  selection_seed: 123
+  test_seed: 510
+  episodes: 1000
+  workers: 4
