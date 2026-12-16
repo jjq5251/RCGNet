@@ -22,9 +22,12 @@ def main():
         result = model(query, support, mask, return_aux=True)
     assert result["logits"].shape == (1, 2, 256, 256)
     assert result["anchors"].shape == (1, 4, 256)
-    assert result["priors"].shape == (1, 6, 32, 32)
+    assert "priors" not in result
+    assert model.decoder.merge[0].in_channels == 514
+    assert result["evidence"]["R"].shape == (1, 1, 32, 32)
+    assert len(result["confidences"]) == 2
     assert len(result["stages"]) == 3
-    print("CPU forward: passed; logits=(1,2,256,256), anchors=4, priors=6, correction_rounds=2")
+    print("CPU forward: passed; logits=(1,2,256,256), anchors=4, decoder_channels=514, correction_rounds=2")
     if args.backward:
         model.train()
         target = torch.zeros(1, 256, 256, dtype=torch.long)

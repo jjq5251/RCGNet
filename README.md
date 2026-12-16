@@ -2,7 +2,11 @@
 
 **Regional Reference and Competitive Guidance Network（区域参考与竞争引导网络）**
 
-面向遥感小样本语义分割，包含区域参考锚点 RRA、竞争引导 CEG、查询自校正 CQSC。
+面向遥感小样本语义分割，包含区域参考锚点 RRA、竞争引导 CEG、两轮查询自挖掘与校正 CQSC。
+
+当前版本移除了中层和高层各三个尺度的额外匹配先验及其查询调制分支。解码器直接拼接竞争更新后的查询特征、支持原型、锚点相似度图和竞争可靠性图，共 256 + 256 + 1 + 1 = 514 通道。
+
+请重新训练并配套使用本版本的权重和前景记忆。原版 520 通道的原生 checkpoint 不能直接加载。`--legacy-checkpoint` 仅用于历史 PriorPP 格式，会裁掉先验对应的权重，所得结果不能用于替代重新训练的消融实验。
 
 配置：**iSAID-5i / ResNet-50 / 1-shot / 256×256**。
 
@@ -47,8 +51,8 @@ python train.py --config configs/isaid_1shot_split0.yaml --data-root /path/to/iS
 
 python test.py --config configs/isaid_1shot_split0.yaml \
   --data-root /path/to/iSAID \
-  --checkpoint outputs/isaid_1shot/split0/checkpoints/best.pth \
-  --foreground-memory outputs/isaid_1shot/split0/prototypes/final_foreground_memory.pth \
+  --checkpoint outputs/isaid_1shot_no_extra_priors/split0/checkpoints/best.pth \
+  --foreground-memory outputs/isaid_1shot_no_extra_priors/split0/prototypes/final_foreground_memory.pth \
   --seed 510 --device cuda:0
 ```
 

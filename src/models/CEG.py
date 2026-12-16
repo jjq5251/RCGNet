@@ -79,7 +79,7 @@ class CEG(nn.Module):
         )
         weights = relevance.softmax(1)
         support_prototype = torch.einsum("bk,bkc->bc", weights, anchors)[:, :, None, None]
-        positive_prior = (
+        anchor_similarity = (
             (similarity.max(1, keepdim=True).values + 1) * 0.5
         ).clamp(0, 1).reshape_as(reliability)
         evidence = {
@@ -88,4 +88,4 @@ class CEG(nn.Module):
             "S_neg": resize(negative, query.shape[-2:]),
             "anchor_weights": weights,
         }
-        return updated_query, support_prototype, positive_prior, evidence
+        return updated_query, support_prototype, anchor_similarity, evidence

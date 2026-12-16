@@ -114,7 +114,7 @@ def run_training(config, device):
     folder.mkdir(parents=True, exist_ok=False)
     run_id = uuid.uuid4().hex
     atomic_json(folder / "config.json", config)
-    atomic_json(folder / "run.json", {"run_id": run_id, "split": config["split"], "format": "rcgnet-v1"})
+    atomic_json(folder / "run.json", {"run_id": run_id, "split": config["split"], "format": "rcgnet-no-extra-priors-v1"})
     memories, history, best, best_epoch = ({}, {}), [], -1.0, 0
     try:
         for epoch in range(training["epochs"]):
@@ -125,7 +125,7 @@ def run_training(config, device):
             if improved:
                 best, best_epoch = validation_score["miou"], epoch + 1
             history.append({"epoch": epoch + 1, "train": train_stats, "validation": validation_score})
-            checkpoint = {"format": "rcgnet-v1", "run_id": run_id, "split": config["split"], "epoch": epoch + 1,
+            checkpoint = {"format": "rcgnet-no-extra-priors-v1", "run_id": run_id, "split": config["split"], "epoch": epoch + 1,
                           "state_dict": cpu_tree(model.state_dict()), "optimizer": cpu_tree(optimizer.state_dict()),
                           "foreground_memory": cpu_tree(memories[0]), "background_memory": cpu_tree(memories[1]),
                           "best_miou": best, "best_epoch": best_epoch, "config": config}

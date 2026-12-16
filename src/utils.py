@@ -88,7 +88,7 @@ def prepare_runtime():
 def build_optimizer(model, training):
     modules = ("query_projection", "support_projection", "decoder.merge", "decoder.refine_before_aspp",
                "decoder.reduce", "decoder.refine_after_aspp", "decoder.aspp", "decoder.classifier",
-               "ceg", "prior_bank", "prior_adapter")
+               "ceg")
     groups = [{"params": list(model.get_submodule(name).parameters())} for name in modules]
     parameters = [parameter for group in groups for parameter in group["params"]]
     if len({id(parameter) for parameter in parameters}) != len(parameters):
@@ -164,8 +164,8 @@ def load_checkpoint(model, path, split, legacy=False):
             raise ValueError("Legacy checkpoint belongs to a different split")
         load_legacy_weights(model, checkpoint)
         return {"legacy": True, "split": split, "epoch": checkpoint.get("epoch")}
-    if checkpoint.get("format") != "rcgnet-v1" or checkpoint.get("split") != split:
-        raise ValueError("Expected a native rcgnet-v1 checkpoint for this split")
+    if checkpoint.get("format") != "rcgnet-no-extra-priors-v1" or checkpoint.get("split") != split:
+        raise ValueError("Expected a native rcgnet-no-extra-priors-v1 checkpoint for this split")
     model.load_state_dict(checkpoint["state_dict"], strict=True)
     return {key: checkpoint[key] for key in ("run_id", "split", "epoch")}
 

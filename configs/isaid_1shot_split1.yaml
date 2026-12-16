@@ -6,7 +6,7 @@ backbone: resnet50
 data_root: data/iSAID
 lists_root: lists/iSAID/fss_list
 backbone_weights: weights/resnet50_v2.pth
-output_dir: outputs/isaid_1shot/split1
+output_dir: outputs/isaid_1shot_no_extra_priors/split1
 training:
   seed: 321
   epochs: 200

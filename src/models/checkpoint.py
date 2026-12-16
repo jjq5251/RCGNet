@@ -14,18 +14,23 @@ PREFIX_MAP = {
     "init_merge": "decoder.merge", "beta_conv": "decoder.refine_before_aspp",
     "ASPP": "decoder.aspp", "res1": "decoder.reduce",
     "res2": "decoder.refine_after_aspp", "cls": "decoder.classifier",
-    "cri": "ceg", "prior_bank": "prior_bank", "prior_adapter": "prior_adapter",
+    "cri": "ceg",
 }
 
 
 def convert_legacy_state_dict(state_dict):
-    """只重命名与移除明确列出的闲置张量；未知键报错，不做宽松加载。"""
+    """迁移历史权重，去掉额外先验及对应的融合通道；未知键报错，不做宽松加载。"""
     converted = OrderedDict()
     for name, tensor in state_dict.items():
         name = name.removeprefix("module.")
         if name in UNUSED_LEGACY_KEYS:
             continue
         prefix, separator, suffix = name.partition(".")
+        if prefix in {"prior_bank", "prior_adapter"}:
+            continue
+        if prefix == "init_merge" and suffix == "0.weight" and tensor.shape[1] == 520:
+            # 原顺序为查询、支持、六通道先验、锚点相似度、竞争可靠性。
+            tensor = tensor[:, list(range(512)) + [518, 519]]
         if prefix not in PREFIX_MAP:
             raise ValueError(f"Unexpected legacy parameter: {name}")
         name = PREFIX_MAP[prefix] + separator + suffix
